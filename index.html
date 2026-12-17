@@ -857,6 +857,48 @@
           <!-- 留言区：底部气泡留言 -->
           <div class="msg-section">
             <div class="msg-section-title">留言</div>
+            <div class="msg-bubble msg-pinned">
+              <div class="msg-avatar" style="background-image:url('avatar.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">翊翊</div>
+                <div class="msg-text">想留言带文案找我</div>
+              </div>
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-avatar" style="background-image:url('msg10.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">讯凛</div>
+                <div class="msg-text">诋毁和议论一律视为仰望</div>
+              </div>
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-avatar" style="background-image:url('msg11.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">凛凛</div>
+                <div class="msg-text">这世界 令我痛苦 令我悲伤 令我流泪</div>
+              </div>
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-avatar" style="background-image:url('msg12.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">浮景</div>
+                <div class="msg-text">Nobody makes me feel anything</div>
+              </div>
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-avatar" style="background-image:url('msg13.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">黎明妈妈</div>
+                <div class="msg-text">那世界是為你才變的嗎</div>
+              </div>
+            </div>
+            <div class="msg-bubble">
+              <div class="msg-avatar" style="background-image:url('msg14.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">讯凛</div>
+                <div class="msg-text">想给翊翊当狗</div>
+              </div>
+            </div>
             <div class="msg-bubble">
               <div class="msg-avatar" style="background-image:url('msg9.jpg')"></div>
               <div class="msg-body">
@@ -1391,6 +1433,24 @@
       });
       b.appendChild(heart);
     });
+  })();
+
+  // 留言排序：置顶留言固定在最前，其余每次打开随机打乱
+  (function(){
+    var section = document.querySelector('.msg-section');
+    if (!section) return;
+    var title = section.querySelector('.msg-section-title');
+    var pinned = section.querySelector('.msg-bubble.msg-pinned');
+    var rest = Array.prototype.slice.call(section.querySelectorAll('.msg-bubble:not(.msg-pinned)'));
+    // Fisher-Yates 洗牌
+    for (var i = rest.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = rest[i]; rest[i] = rest[j]; rest[j] = tmp;
+    }
+    // 依次插回：标题 → 置顶 → 随机其余
+    var anchor = title ? title.nextSibling : null;
+    if (pinned && pinned !== anchor) section.insertBefore(pinned, anchor);
+    rest.forEach(function(el){ section.appendChild(el); });
   })();
 
   // 启动：跳过前面全部流程，直接进入资料卡
