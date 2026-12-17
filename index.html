@@ -493,7 +493,7 @@
     display:flex; align-items:flex-start; gap:10px;
     opacity:0;
   }
-  .rb-msg.show{ animation:rbMsgIn .55s both ease; }
+  .rb-msg.show{ animation:rbMsgIn .72s both ease; }
   @keyframes rbMsgIn{
     from{ opacity:0; transform:translateY(12px); }
     to{ opacity:1; transform:translateY(0); }
@@ -858,6 +858,13 @@
           <div class="msg-section">
             <div class="msg-section-title">留言</div>
             <div class="msg-bubble">
+              <div class="msg-avatar" style="background-image:url('msg9.jpg')"></div>
+              <div class="msg-body">
+                <div class="msg-name">霖霖</div>
+                <div class="msg-text">我爱你</div>
+              </div>
+            </div>
+            <div class="msg-bubble">
               <div class="msg-avatar" style="background-image:url('message_avatar.jpg')"></div>
               <div class="msg-body">
                 <div class="msg-name">岸边</div>
@@ -918,13 +925,6 @@
               <div class="msg-body">
                 <div class="msg-name">等香港下雪我們就分開</div>
                 <div class="msg-text">阮声清幽南烛尽 林覆霜深秋石平</div>
-              </div>
-            </div>
-            <div class="msg-bubble">
-              <div class="msg-avatar" style="background-image:url('msg9.jpg')"></div>
-              <div class="msg-body">
-                <div class="msg-name">霖霖</div>
-                <div class="msg-text">我爱你</div>
               </div>
             </div>
           </div>
@@ -1268,7 +1268,7 @@
       rbTimers.push(setTimeout(function(){
         pushRbMsg(txt).classList.add('show');
         scrollRbBottom();
-      }, 150 + i * 420));
+      }, 150 + i * 620));
     });
   }
   // 进入面板：随机弹出一种话术
@@ -1393,49 +1393,16 @@
     });
   })();
 
-  // 留言区循环轮播：每隔几秒，把最后一条留言平滑移到第一条，其余依次下移
+  // 启动：跳过前面全部流程，直接进入资料卡
   (function(){
-    var msgSection = document.querySelector('.msg-section');
-    if (!msgSection) return;
-    var DURATION = 550;  // 单轮动画时长(ms)
-    var INTERVAL = 2500; // 每轮间隔(ms)
-
-    function cycle(){
-      var items = Array.prototype.slice.call(msgSection.querySelectorAll('.msg-bubble'));
-      if (items.length < 2) return;
-      var last = items[items.length - 1];
-      var title = msgSection.querySelector('.msg-section-title');
-
-      // 1) 记录移动前各气泡的纵向位置
-      var before = items.map(function(el){ return el.getBoundingClientRect().top; });
-
-      // 2) 暂时关闭过渡
-      items.forEach(function(el){ el.style.transition = 'none'; });
-
-      // 3) DOM 移动：最后一条插到最前（标题之后）
-      msgSection.insertBefore(last, title ? title.nextSibling : msgSection.firstChild);
-
-      // 4) FLIP：用反向位移把每个气泡摆回移动前的视觉位置
-      items.forEach(function(el, i){
-        var nowTop = el.getBoundingClientRect().top;
-        var delta = before[i] - nowTop;
-        el.style.transform = 'translateY(' + delta + 'px)';
-        if (el === last) el.style.opacity = '0';
-      });
-
-      // 5) 强制重排后，一并动画归位（新第一条淡入下滑，其余平滑下移）
-      void msgSection.offsetHeight;
-      requestAnimationFrame(function(){
-        items.forEach(function(el){
-          el.style.transition = 'transform ' + DURATION + 'ms cubic-bezier(.25,.8,.25,1), opacity ' + DURATION + 'ms ease';
-          el.style.transform = 'translateY(0)';
-          el.style.opacity = '1';
-        });
-      });
-    }
-
-    setInterval(cycle, INTERVAL);
+    ['page1','page2','page3','askOverlay'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    page4.classList.add('reveal');
+    switchToBgm2();
   })();
+
 </script>
 </body>
 </html>
