@@ -321,6 +321,15 @@
     animation:gateFadeUp 1.1s 2.5s both cubic-bezier(.2,.7,.2,1);
   }
   .gate-input:focus{ border-color:var(--gold); box-shadow:0 0 14px rgba(184,155,94,.25); }
+  .gate-tip{
+    margin-top:16px; width:82%; max-width:330px;
+    font-family:"Noto Serif SC","Songti SC",serif;
+    font-size:clamp(10px,2.8vw,12px); line-height:1.7; letter-spacing:.04em;
+    color:rgba(232,226,213,.62); text-align:center;
+    text-shadow:0 1px 6px rgba(0,0,0,.9);
+    opacity:0;
+    animation:gateFadeUp 1.1s 3.2s both cubic-bezier(.2,.7,.2,1);
+  }
   @keyframes gateFadeUp{
     0%{ opacity:0; transform:translateY(22px); }
     100%{ opacity:1; transform:translateY(0); }
@@ -1062,6 +1071,7 @@
       <div class="gate-line gate-line-1">我他妈想不到开头了</div>
       <div class="gate-line gate-line-2">你想看啥</div>
       <input class="gate-input" id="gateInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="gate-tip">输入"病恋","虐恋","翊翊的猫","翊翊的狗"即可跳转<br>更多神秘页面敬请探索</div>
     </div>
     <!-- 十字架飘落层 -->
     <div class="cross-fall-layer" id="crossFall" aria-hidden="true"></div>
@@ -1565,16 +1575,19 @@
     });
   })();
 
-  // 前置页：输入"病恋"或"病"进入资料卡
+  // 前置页：输入口令进入对应页面
   (function(){
     var gate = document.getElementById('gate');
     var input = document.getElementById('gateInput');
     if (!gate || !input) return;
+    var PASSCODES = ['病恋','虐恋','翊翊的猫','翊翊的狗'];
     var entered = false;
     function enter(){
       if (entered) return;
       var v = (input.value || '').replace(/\s/g, '');
-      if (v === '病恋' || v === '病'){
+      // 完全匹配，或包含任一口令（容错：多打了字也能进）
+      var matched = PASSCODES.some(function(code){ return v.indexOf(code) !== -1; });
+      if (matched){
         entered = true;
         input.blur();
         gate.classList.add('hide');
