@@ -1490,11 +1490,11 @@
   (function(){
     var layer = document.getElementById('crossFall');
     if (!layer) return;
-    var COUNT = 9;
+    var COUNT = 16;
     for (var i = 0; i < COUNT; i++){
       var c = document.createElement('div');
       c.className = 'falling-cross';
-      var size = 26 + Math.random() * 46;          // 26~72 px
+      var size = 16 + Math.random() * 30;          // 16~46 px
       var dur = 16 + Math.random() * 14;            // 16~30 s 一轮
       var delay = -Math.random() * 30;              // 负延迟，打开时画面中已有十字架
       var op = (0.12 + Math.random() * 0.22).toFixed(2);
