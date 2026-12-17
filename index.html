@@ -294,7 +294,7 @@
     pointer-events:none; overflow:hidden;
   }
   .falling-cross{
-    position:absolute; top:-24%;
+    position:absolute; top:-16%;
     width:var(--sz); height:var(--sz);
     background:url('cross.png') center center / contain no-repeat;
     opacity:0;
@@ -302,10 +302,10 @@
     will-change:transform, opacity;
   }
   @keyframes crossFall{
-    0%   { transform:translate3d(0,-10%,0) rotate(var(--rot0)); opacity:0; }
-    8%   { opacity:var(--op); }
-    85%  { opacity:var(--op); }
-    100% { transform:translate3d(var(--drift),1250%,0) rotate(var(--rot1)); opacity:0; }
+    0%   { transform:translate3d(0,0,0) rotate(var(--rot0)); opacity:0; }
+    5%   { opacity:var(--op); }
+    95%  { opacity:var(--op); }
+    100% { transform:translate3d(var(--drift),125vh,0) rotate(var(--rot1)); opacity:0; }
   }
   .page4.reveal{
     visibility:visible;
@@ -1496,7 +1496,8 @@
       c.className = 'falling-cross';
       var size = 16 + Math.random() * 30;          // 16~46 px
       var dur = 12 + Math.random() * 10;            // 12~22 s 一轮
-      var delay = -Math.random() * 22;              // 负延迟，打开时画面中已有十字架
+      // 负延迟在周期内均匀铺开，保证任意时刻画面各处都有十字架，不会出现成批空档
+      var delay = -(dur * i / COUNT) - Math.random() * 1.5;
       var op = (0.12 + Math.random() * 0.22).toFixed(2);
       var drift = (Math.random() * 120 - 60).toFixed(0) + 'px';
       var rot0 = (Math.random() * 60 - 30).toFixed(0) + 'deg';
