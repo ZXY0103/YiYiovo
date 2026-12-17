@@ -288,6 +288,25 @@
     background:linear-gradient(180deg, rgba(8,8,11,.3), rgba(8,8,11,.5)), url('page3.jpg') center/cover no-repeat;
     filter:blur(2px);
   }
+  /* 十字架飘落层：覆盖整个页面，不拦截点击 */
+  .cross-fall-layer{
+    position:absolute; inset:0; z-index:20;
+    pointer-events:none; overflow:hidden;
+  }
+  .falling-cross{
+    position:absolute; top:-24%;
+    width:var(--sz); height:var(--sz);
+    background:url('cross.png') center center / contain no-repeat;
+    opacity:0;
+    animation:crossFall var(--dur) linear var(--delay) infinite;
+    will-change:transform, opacity;
+  }
+  @keyframes crossFall{
+    0%   { transform:translate3d(0,-10%,0) rotate(var(--rot0)); opacity:0; }
+    8%   { opacity:var(--op); }
+    85%  { opacity:var(--op); }
+    100% { transform:translate3d(var(--drift),1250%,0) rotate(var(--rot1)); opacity:0; }
+  }
   .page4.reveal{
     visibility:visible;
     animation:page3Fade .8s ease-in-out both;
@@ -621,6 +640,12 @@
     border-radius:14px;
     padding:13px 14px 30px;
     box-shadow:0 6px 20px rgba(0,0,0,.5);
+  }
+  /* 留言依次弹出 */
+  .msg-bubble.pop-in{ animation:msgPopIn .55s both cubic-bezier(.2,.85,.25,1.05); }
+  @keyframes msgPopIn{
+    0%{ opacity:0; transform:translateY(26px) scale(.94); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
   }
   .msg-avatar{
     flex:0 0 auto;
@@ -995,6 +1020,8 @@
     </div>
     <audio id="bgm" src="bgm.mp3" loop autoplay preload="auto"></audio>
     <audio id="bgm2" src="bgm2.mp3" loop preload="auto"></audio>
+    <!-- 十字架飘落层 -->
+    <div class="cross-fall-layer" id="crossFall" aria-hidden="true"></div>
   </div>
 
 <script>
@@ -1451,6 +1478,39 @@
     var anchor = title ? title.nextSibling : null;
     if (pinned && pinned !== anchor) section.insertBefore(pinned, anchor);
     rest.forEach(function(el){ section.appendChild(el); });
+    // 依次弹出：按最终顺序给每条留言递增延迟
+    var all = Array.prototype.slice.call(section.querySelectorAll('.msg-bubble'));
+    all.forEach(function(el, i){
+      el.style.animationDelay = (0.2 + i * 0.13) + 's';
+      el.classList.add('pop-in');
+    });
+  })();
+
+  // 十字架飘落：生成多个随机参数的十字架在整个页面缓缓下落
+  (function(){
+    var layer = document.getElementById('crossFall');
+    if (!layer) return;
+    var COUNT = 9;
+    for (var i = 0; i < COUNT; i++){
+      var c = document.createElement('div');
+      c.className = 'falling-cross';
+      var size = 26 + Math.random() * 46;          // 26~72 px
+      var dur = 16 + Math.random() * 14;            // 16~30 s 一轮
+      var delay = -Math.random() * 30;              // 负延迟，打开时画面中已有十字架
+      var op = (0.12 + Math.random() * 0.22).toFixed(2);
+      var drift = (Math.random() * 120 - 60).toFixed(0) + 'px';
+      var rot0 = (Math.random() * 60 - 30).toFixed(0) + 'deg';
+      var rot1 = (Math.random() * 160 - 80).toFixed(0) + 'deg';
+      c.style.left = (Math.random() * 90).toFixed(1) + '%';
+      c.style.setProperty('--sz', size.toFixed(0) + 'px');
+      c.style.setProperty('--dur', dur.toFixed(1) + 's');
+      c.style.setProperty('--delay', delay.toFixed(1) + 's');
+      c.style.setProperty('--op', op);
+      c.style.setProperty('--drift', drift);
+      c.style.setProperty('--rot0', rot0);
+      c.style.setProperty('--rot1', rot1);
+      layer.appendChild(c);
+    }
   })();
 
   // 启动：跳过前面全部流程，直接进入资料卡
