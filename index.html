@@ -526,6 +526,31 @@
   .home-panel.hidden{ display:none; }
   .other-panel{ display:none; }
   .other-panel.show{ display:block; }
+  /* Addiction 面板：循环视频，点击跳转到文档 */
+  .addiction-panel{ display:none; }
+  .addiction-panel.show{ display:flex; animation:pfRise .6s both ease; }
+  .addiction-wrap{
+    position:relative; width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; overflow:hidden;
+  }
+  .addiction-video{
+    width:100%; height:100%;
+    object-fit:contain;
+    display:block;
+    pointer-events:none; /* 点击交给外层 wrap 处理跳转 */
+  }
+  .addiction-hint{
+    position:absolute; bottom:24px; left:50%; transform:translateX(-50%);
+    padding:7px 16px; white-space:nowrap;
+    font-size:12px; letter-spacing:.08em;
+    color:rgba(232,226,213,.85);
+    background:rgba(20,18,22,.55);
+    border:1px solid rgba(232,226,213,.25);
+    border-radius:20px;
+    animation:addictionHint 2.4s ease-in-out infinite;
+  }
+  @keyframes addictionHint{ 0%,100%{ opacity:.55; } 50%{ opacity:1; } }
   /* Rebirth 面板：重生话术对话 */
   .rebirth-panel{ display:none; }
   .rebirth-panel.show{ display:flex; flex-direction:column; height:100%; animation:pfRise .6s both ease; }
@@ -1060,7 +1085,14 @@
             <a class="rb-doc-link" href="https://www.kdocs.cn/l/cnYROdGowT45" target="_blank" rel="noopener noreferrer">点击观看全部话术</a>
           </div>
         </div>
-        <!-- 其他导航项占位：待放入内容 -->
+        <!-- Addiction 面板：循环播放视频，点击跳转文档 -->
+        <div class="addiction-panel" id="addictionPanel">
+          <div class="addiction-wrap" id="addictionWrap" role="button" tabindex="0" aria-label="点击观看更多">
+            <video class="addiction-video" id="addictionVideo" src="addiction.mp4" autoplay loop muted playsinline preload="auto"></video>
+            <div class="addiction-hint">点击观看更多</div>
+          </div>
+        </div>
+        <!-- 其他导航项占位：待放入内容（Delusion） -->
         <div class="other-panel" id="otherPanel"></div>
         </div>
       </div>
@@ -1321,7 +1353,19 @@
   // 资料页导航：Home / Rebirth 各有专属面板，其余项显示占位面板（待放内容）
   var homePanel = document.getElementById('homePanel');
   var rebirthPanel = document.getElementById('rebirthPanel');
+  var addictionPanel = document.getElementById('addictionPanel');
   var otherPanel = document.getElementById('otherPanel');
+  // Addiction 面板：循环视频，点击跳转文档
+  var addictionVideo = document.getElementById('addictionVideo');
+  var addictionWrap = document.getElementById('addictionWrap');
+  var DOC_LINK = 'https://www.kdocs.cn/l/cseR9rIQ9AvO';
+  function openAddictionDoc(){ window.open(DOC_LINK, '_blank', 'noopener,noreferrer'); }
+  if (addictionWrap){
+    addictionWrap.addEventListener('click', openAddictionDoc);
+    addictionWrap.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openAddictionDoc(); }
+    });
+  }
   // Rebirth 面板：每种话术整体以气泡逐句弹出；点按钮随机弹出另一种；对话区可上下滑动
   var rbChat = document.getElementById('rbChat');
   var rbSwitch = document.getElementById('rbSwitch');
@@ -1423,9 +1467,15 @@
       var nav = item.dataset.nav;
       homePanel.classList.toggle('hidden', nav !== 'home');
       rebirthPanel.classList.toggle('show', nav === 'rebirth');
-      otherPanel.classList.toggle('show', nav !== 'home' && nav !== 'rebirth');
+      addictionPanel.classList.toggle('show', nav === 'addiction');
+      otherPanel.classList.toggle('show', nav === 'delusion');
       if (nav === 'rebirth') playRebirthChat();
       else { rbTimers.forEach(clearTimeout); rbTimers = []; }
+      // 视频仅在 Addiction 面板播放，离开即暂停
+      if (addictionVideo){
+        if (nav === 'addiction'){ var p = addictionVideo.play(); if (p && p.catch) p.catch(function(){}); }
+        else addictionVideo.pause();
+      }
     });
   });
 
