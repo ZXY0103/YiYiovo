@@ -407,7 +407,7 @@
   /* 导航栏：黑色长方形底条 */
   .pf-nav{
     margin-top:4%;
-    display:flex; justify-content:flex-start; gap:8.5%;
+    display:flex; justify-content:center; gap:8.5%;
     width:100%; padding:10px 4%; box-sizing:border-box;
     background:rgba(0,0,0,.72);
     border:1px solid rgba(232,226,213,.06);
@@ -526,17 +526,19 @@
   .home-panel.hidden{ display:none; }
   .other-panel{ display:none; }
   .other-panel.show{ display:block; }
+  /* 选中 Addiction 时去掉滚动区顶部内边距，让视频紧贴导航栏 */
+  .pf-scroll.no-top-pad{ padding-top:0; }
   /* Addiction 面板：循环视频，点击跳转到文档 */
   .addiction-panel{ display:none; }
-  .addiction-panel.show{ display:flex; animation:pfRise .6s both ease; }
+  .addiction-panel.show{ display:flex; height:100%; animation:pfRise .6s both ease; }
   .addiction-wrap{
     position:relative; width:100%; height:100%;
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:flex-start; justify-content:center;
     cursor:pointer; overflow:hidden;
   }
   .addiction-video{
     width:100%; height:100%;
-    object-fit:contain;
+    object-fit:contain; object-position:top center;
     display:block;
     pointer-events:none; /* 点击交给外层 wrap 处理跳转 */
   }
@@ -1355,6 +1357,7 @@
   var rebirthPanel = document.getElementById('rebirthPanel');
   var addictionPanel = document.getElementById('addictionPanel');
   var otherPanel = document.getElementById('otherPanel');
+  var pfScroll = document.querySelector('.pf-scroll');
   // Addiction 面板：循环视频，点击跳转文档
   var addictionVideo = document.getElementById('addictionVideo');
   var addictionWrap = document.getElementById('addictionWrap');
@@ -1469,6 +1472,7 @@
       rebirthPanel.classList.toggle('show', nav === 'rebirth');
       addictionPanel.classList.toggle('show', nav === 'addiction');
       otherPanel.classList.toggle('show', nav === 'delusion');
+      if (pfScroll) pfScroll.classList.toggle('no-top-pad', nav === 'addiction');
       if (nav === 'rebirth') playRebirthChat();
       else { rbTimers.forEach(clearTimeout); rbTimers = []; }
       // 视频仅在 Addiction 面板播放，离开即暂停
