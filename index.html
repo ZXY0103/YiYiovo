@@ -20,7 +20,7 @@
   }
   .phone{
     position:relative;
-    height:min(100dvh, 900px);
+    height:min(100vh, 900px);
     aspect-ratio:810 / 1696;
     max-width:100vw;
     overflow:hidden;
@@ -1551,7 +1551,7 @@
       var dur = 12 + Math.random() * 10;            // 12~22 s 一轮
       // 负延迟在周期内均匀铺开，保证任意时刻画面各处都有十字架，不会出现成批空档
       var delay = -(dur * i / COUNT) - Math.random() * 1.5;
-      var op = (0.12 + Math.random() * 0.22).toFixed(2);
+      var op = (0.28 + Math.random() * 0.28).toFixed(2);
       var drift = (Math.random() * 120 - 60).toFixed(0) + 'px';
       var rot0 = (Math.random() * 60 - 30).toFixed(0) + 'deg';
       var rot1 = (Math.random() * 160 - 80).toFixed(0) + 'deg';
@@ -1573,21 +1573,22 @@
       var el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
+    // 锁定容器高度：避免移动端键盘弹出时视口变化导致界面缩小
+    var phone = document.getElementById('phone');
+    if (phone) phone.style.height = Math.min(window.innerHeight, 900) + 'px';
   })();
 
-  // 前置页：输入口令进入对应页面
+  // 前置页：输入口令进入（目前仅"病恋"/"病"已开放，其余页面制作中）
   (function(){
     var gate = document.getElementById('gate');
     var input = document.getElementById('gateInput');
     if (!gate || !input) return;
-    var PASSCODES = ['病恋','虐恋','翊翊的猫','翊翊的狗'];
     var entered = false;
     function enter(){
       if (entered) return;
       var v = (input.value || '').replace(/\s/g, '');
-      // 完全匹配，或包含任一口令（容错：多打了字也能进）
-      var matched = PASSCODES.some(function(code){ return v.indexOf(code) !== -1; });
-      if (matched){
+      // 仅"病恋"或"病"可进入资料卡；其余口令页面尚未制作，暂不跳转
+      if (v === '病恋' || v === '病'){
         entered = true;
         input.blur();
         gate.classList.add('hide');
