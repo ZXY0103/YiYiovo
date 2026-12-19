@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=overlays-content">
 <title>硬币的第三面</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -12,11 +12,16 @@
     --gold:#b89b5e;
   }
   html,body{
-    height:100%;
+    width:100%; height:100%;
     background:#07070a;
-    display:flex; align-items:center; justify-content:center;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     overflow:hidden;
+    overscroll-behavior:none;
+  }
+  /* fixed 定位：键盘弹出改变视口时，布局基准不变，页面不会缩小 */
+  body{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
   }
   .phone{
     position:relative;
@@ -1573,9 +1578,22 @@
       var el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
-    // 锁定容器高度：避免移动端键盘弹出时视口变化导致界面缩小
+    // 锁定容器宽高为固定像素：键盘弹出改变视口时，页面大小保持不变
     var phone = document.getElementById('phone');
-    if (phone) phone.style.height = Math.min(window.innerHeight, 900) + 'px';
+    if (phone){
+      function lockSize(){
+        if (phone.dataset.locked === '1') return; // 只测量一次，后续 resize（键盘）不再改尺寸
+        var h = Math.min(window.innerHeight || document.documentElement.clientHeight, 900);
+        var w = Math.min(window.innerWidth || document.documentElement.clientWidth, h * 810 / 1696);
+        phone.style.height = h + 'px';
+        phone.style.width = w + 'px';
+        phone.style.aspectRatio = 'auto';
+        phone.style.maxWidth = 'none';
+        phone.dataset.locked = '1';
+      }
+      lockSize();
+      window.addEventListener('resize', lockSize); // 键盘弹出/收起时保持已锁定尺寸
+    }
   })();
 
   // 前置页：输入口令进入（目前仅"病恋"/"病"已开放，其余页面制作中）
