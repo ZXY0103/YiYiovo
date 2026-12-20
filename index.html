@@ -1105,6 +1105,7 @@
     </div>
     <audio id="bgm" src="bgm.mp3" loop autoplay preload="auto"></audio>
     <audio id="bgm2" src="bgm2.mp3" loop preload="auto"></audio>
+    <audio id="song" src="song.mp3" loop preload="auto"></audio>
     <!-- 前置页：输入口令进入 -->
     <div class="gate" id="gate">
       <div class="gate-line gate-line-1">我他妈想不到开头了</div>
@@ -1529,6 +1530,9 @@
   audio.addEventListener('pause', syncMusicUI);
   audio2.addEventListener('play', syncMusicUI);
   audio2.addEventListener('pause', syncMusicUI);
+  var song = document.getElementById('song');
+  song.addEventListener('play', syncMusicUI);
+  song.addEventListener('pause', syncMusicUI);
 
   function toggleMusic(){
     if (!userMuted && !currentAudio.paused) {
@@ -1553,6 +1557,16 @@
     audio.currentTime = 0;
     currentAudio = audio2;
     startAudio(audio2);
+    syncMusicUI();
+  }
+
+  // 进入资料卡整页：停掉此前的音乐，切换到这首歌曲并自动播放
+  function switchToSong(){
+    if (currentAudio === song) return;
+    audio.pause(); audio.currentTime = 0;
+    audio2.pause(); audio2.currentTime = 0;
+    currentAudio = song;
+    startAudio(song);
     syncMusicUI();
   }
 
@@ -1667,7 +1681,7 @@
         setTimeout(function(){
           gate.style.display = 'none';
           page4.classList.add('reveal');
-          switchToBgm2();
+          switchToSong();
         }, 700);
       }
     }
